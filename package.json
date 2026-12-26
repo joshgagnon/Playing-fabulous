@@ -1,0 +1,37 @@
+{
+  "name": "playing-fabulous",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:seed:local": "wrangler d1 execute DB --local --file=./scripts/seed.sql",
+    "build": "wrangler deploy --dry-run --outdir=dist",
+    "check": "npm run typecheck && npm test && npm run openapi:check && npm run build",
+    "openapi:export": "node scripts/export-openapi.mjs",
+    "openapi:check": "node scripts/export-openapi.mjs --check"
+  },
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@apidevtools/swagger-parser": "13.1.0",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}
