@@ -52,3 +52,14 @@ export const gameSave = sqliteTable('game_save', {
   gameId:text('game_id').notNull(),userId:text('user_id').notNull(),slot:integer('slot').notNull(),
   data:text('data').notNull(),version:integer('version').notNull(),updatedAt:integer('updated_at').notNull(),
 },t=>[primaryKey({columns:[t.gameId,t.userId,t.slot]})]);
+
+export const deviceCode = sqliteTable('device_code', {
+  id:text('id').primaryKey(),deviceCode:text('device_code').notNull().unique(),userCode:text('user_code').notNull().unique(),
+  userId:text('user_id').references(()=>user.id,{onDelete:'cascade'}),expiresAt:date('expires_at').notNull(),
+  status:text('status').notNull(),lastPolledAt:date('last_polled_at'),pollingInterval:integer('polling_interval'),
+  clientId:text('client_id'),scope:text('scope'),
+});
+export const guestAccountLink = sqliteTable('guest_account_link',{
+  guestUserId:text('guest_user_id').primaryKey(),permanentUserId:text('permanent_user_id').notNull().references(()=>user.id,{onDelete:'cascade'}),
+  linkedAt:integer('linked_at').notNull(),
+});

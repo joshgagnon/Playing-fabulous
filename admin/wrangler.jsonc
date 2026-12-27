@@ -9,13 +9,13 @@
   "assets": {"directory":"./public","binding":"ASSETS","run_worker_first":true},
   "vars": {
     "ADMIN_ORIGIN": "https://playing-fabulous-admin.fiddles.workers.dev",
-    "TEAM_DOMAIN": "https://replace-me.cloudflareaccess.com",
-    "POLICY_AUD": "REPLACE_ME",
-    "ADMIN_EMAILS": "REPLACE_ME"
+    "TEAM_DOMAIN": "https://proud-frost-cdf5.cloudflareaccess.com",
+    "POLICY_AUD": "02652bc21a14dbfdb97660685105cffef1b8f25f69a4a12e964ef3b518f95c32",
+    "ADMIN_EMAILS": "josh.n.gagnon@gmail.com"
   },
   "d1_databases":[{
     "binding":"DB","database_name":"playing-fabulous",
-    "database_id":"00000000-0000-0000-0000-000000000000",
+"database_id": "8f307c2b-8a61-4096-bff0-6b0e1b2a5ad9",
     "migrations_dir":"../migrations"
   }],
   "observability":{"enabled":false}

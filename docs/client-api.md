@@ -55,7 +55,7 @@ Create a guest only when no saved token exists. The token is a **secret**. On de
 
 Guest sessions are valid for 30 days of inactivity; when used after approximately one day they slide forward another 30 days without changing the signed bearer token. Protected responses expose `X-Session-Expires-At` (Unix epoch milliseconds). The creation response includes initial `expiresIn` (seconds).
 
-**Do not log out a guest unless they understand that their account cannot be recovered yet.** Guest-only MVP: uninstalling, losing the token or allowing it to expire permanently loses access. There is no password, recovery or cross-device linking flow. Do not automatically create a replacement guest on 401 without prompting the player.
+**Do not log out a guest unless they understand that the guest token cannot be recovered.** Losing the token before upgrading permanently loses access. Players can upgrade to a verified Google or magic-link account and transfer progress using the [permanent account flow](accounts-and-deployment.md). Do not automatically create a replacement guest on 401 without prompting the player.
 
 ### Scoring
 

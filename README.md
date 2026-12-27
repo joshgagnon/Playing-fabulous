@@ -2,7 +2,9 @@
 
 A small, engine-agnostic game backend on Cloudflare Workers and D1. Designed for several hobby games sharing a backend, especially single-player games with online scores and cloud saves.
 
-**MVP:** guest identity, per-game profiles, configurable personal-best leaderboards, one-use scoring sessions, five private cloud-save slots per game/player, and JSON REST/OpenAPI. No multiplayer or social login yet.
+**MVP:** guest identity, per-game profiles, configurable personal-best leaderboards, one-use scoring sessions, five private cloud-save slots per game/player, and JSON REST/OpenAPI. Optional Google and email magic-link sign-in, with guest progress transfer. No multiplayer.
+
+For permanent accounts and automated production deployment, see [accounts and deployment](docs/accounts-and-deployment.md).
 
 ## Quick start (local only)
 

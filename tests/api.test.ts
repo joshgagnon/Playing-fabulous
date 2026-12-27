@@ -42,7 +42,7 @@ describe('Playing Fabulous API',()=>{
   it('serves liveness and OpenAPI through the configured Worker',async()=>{
     expect((await SELF.fetch('http://localhost:8787/health')).status).toBe(200);
     const spec=await (await call('/openapi.json')).json() as {openapi:string;paths:object};
-    expect(spec.openapi).toBe('3.1.0'); expect(Object.keys(spec.paths).length).toBe(10);
+    expect(spec.openapi).toBe('3.1.0'); expect(Object.keys(spec.paths).length).toBe(14);
   });
   it('issues signed guest tokens, rejects missing/forged/raw tokens and revokes logout',async()=>{
     const token=await guest();

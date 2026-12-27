@@ -5,6 +5,7 @@ import { makeAuth, origins } from './auth';
 import { ApiError, handleError } from './errors';
 import { openapi } from './openapi';
 import games from './routes/games';
+import {browserAccount,publicAccount,protectedAccount} from './routes/account';
 import type { AppEnv, Env, Limiter } from './types';
 
 const app = new Hono<AppEnv>();
@@ -30,6 +31,8 @@ app.use('/v1/*',async(c,next)=>{
 });
 app.get('/health',c=>c.json({status:'ok'}));
 app.get('/openapi.json',c=>c.json(openapi));
+app.route('/',browserAccount);
+app.route('/v1/auth',publicAccount);
 // Only explicitly supported auth operations are exposed. Never mount all Better Auth routes.
 app.post('/v1/auth/guest',async c=>{
   await rate(c.env.AUTH_LIMIT,c.req.header('CF-Connecting-IP')??'local');
@@ -59,6 +62,7 @@ app.post('/v1/auth/logout',async c=>{
   if (!response.ok) throw new ApiError(503,'auth_unavailable','Unable to revoke session.');
   return c.json({success:true});
 });
+app.route('/v1/auth',protectedAccount);
 app.route('/v1/games',games);
 export default {
   fetch:app.fetch,
@@ -66,7 +70,9 @@ export default {
   async scheduled(_event:ScheduledController,env:Env,ctx:ExecutionContext) {
     ctx.waitUntil(env.DB.batch([
       env.DB.prepare('DELETE FROM score_session WHERE id IN (SELECT id FROM score_session WHERE expires_at<? LIMIT 500)').bind(Date.now()-86400000),
-      env.DB.prepare('DELETE FROM session WHERE id IN (SELECT id FROM session WHERE expires_at<? LIMIT 500)').bind(Date.now())
+      env.DB.prepare('DELETE FROM session WHERE id IN (SELECT id FROM session WHERE expires_at<? LIMIT 500)').bind(Date.now()),
+      env.DB.prepare('DELETE FROM device_code WHERE id IN (SELECT id FROM device_code WHERE expires_at<? LIMIT 500)').bind(Date.now()),
+      env.DB.prepare('DELETE FROM verification WHERE id IN (SELECT id FROM verification WHERE expires_at<? LIMIT 500)').bind(Date.now())
     ]));
   }
 };

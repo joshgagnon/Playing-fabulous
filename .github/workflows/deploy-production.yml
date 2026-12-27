@@ -1,0 +1,78 @@
+name: Deploy production
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: playing-fabulous-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PRODUCTION_DEPLOY_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            admin/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm ci
+        working-directory: admin
+      - run: npm run check
+        working-directory: admin
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            admin/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: admin
+      - name: Reject stale commits
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+      - name: Migrate and deploy both Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --no-install wrangler d1 migrations apply DB --remote
+          npx --no-install wrangler deploy --keep-vars
+          (cd admin && npx --no-install wrangler deploy --keep-vars)
+      - name: Verify public health and admin access boundary
+        env:
+          API_URL: ${{ vars.PRODUCTION_API_URL || 'https://playing-fabulous.fiddles.workers.dev' }}
+          ADMIN_URL: ${{ vars.PRODUCTION_ADMIN_URL || 'https://playing-fabulous-admin.fiddles.workers.dev' }}
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 4 --retry-connrefused --max-time 20 "$API_URL/health" | jq -e '.status == "ok"'
+          status=$(curl -sS --retry 4 --max-time 20 -o /dev/null -w '%{http_code}' "$ADMIN_URL/")
+          case "$status" in
+            302|303|307|308|401|403) echo "Admin requires authentication: HTTP $status" ;;
+            *) echo "Unexpected unauthenticated admin status: $status"; exit 1 ;;
+          esac

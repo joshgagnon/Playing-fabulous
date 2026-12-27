@@ -94,7 +94,7 @@ If login succeeds but the portal returns 401, verify the team domain and exact a
 - Rename profiles; players may rename themselves again. Revoke all sessions for an account across all games. **Guest accounts cannot recover access after revocation.** The action is confirmed and audited. This is not an account/device ban or account deletion; public guest enrollment remains possible.
 - View latest 100 audit events. The log records operator email, action, public target and timestamp, not auth tokens or save contents. Successful nontrivial mutations and save inspections are recorded; some rejected no-op mutation attempts are also recorded.
 
-No permanent bans, social account login/recovery, admin save editing, permanent data deletion, analytics token, or arbitrary SQL endpoint. For larger datasets, add pagination, filtered aggregates and retention policies.
+No permanent bans, admin-initiated account recovery, admin save editing, permanent data deletion, analytics token, or arbitrary SQL endpoint. For larger datasets, add pagination, filtered aggregates and retention policies.
 
 ## Security design
 
