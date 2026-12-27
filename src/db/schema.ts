@@ -32,6 +32,8 @@ export const leaderboard = sqliteTable('leaderboard', {
   direction: text('direction', { enum: ['asc','desc'] }).notNull(),
   minScore: integer('min_score').notNull(), maxScore: integer('max_score').notNull(),
   minDurationMs: integer('min_duration_ms').notNull(),
+  cadence: text('cadence', { enum: ['none','daily'] }).notNull().default('none'),
+  parentId: text('parent_id'),
 }, t => [primaryKey({columns:[t.gameId,t.id]})]);
 export const gamePlayer = sqliteTable('game_player', {
   gameId: text('game_id').notNull(), userId: text('user_id').notNull(),

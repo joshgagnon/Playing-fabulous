@@ -35,7 +35,8 @@ beforeAll(async()=>{
   await bindings.DB.batch([
     bindings.DB.prepare("INSERT INTO game(id,name) VALUES('demo','Demo'),('demo-two','Second'),('disabled','Disabled')"),
     bindings.DB.prepare("UPDATE game SET enabled=0 WHERE id='disabled'"),
-    bindings.DB.prepare("INSERT INTO leaderboard(game_id,id,name,direction,min_score,max_score,min_duration_ms) VALUES ('demo','high-score','High','desc',0,100,0),('demo','speedrun','Fast','asc',1,100,0),('demo-two','high-score','High','desc',0,100,0),('demo','slow','Slow','desc',0,100,60000)")
+    bindings.DB.prepare("INSERT INTO leaderboard(game_id,id,name,direction,min_score,max_score,min_duration_ms) VALUES ('demo','high-score','High','desc',0,100,0),('demo','speedrun','Fast','asc',1,100,0),('demo-two','high-score','High','desc',0,100,0),('demo','slow','Slow','desc',0,100,60000)"),
+    bindings.DB.prepare("INSERT INTO leaderboard(game_id,id,name,direction,min_score,max_score,cadence) VALUES('demo','daily','Daily','asc',1,100,'daily')")
   ]);
 });
 describe('Playing Fabulous API',()=>{
@@ -119,6 +120,27 @@ describe('Playing Fabulous API',()=>{
     expect((await call(board+'/scores','POST',a,{sessionId:id,score:50})).status).toBe(409);
     const slow=root+'/leaderboards/slow', early=await start(a,slow);
     expect((await call(slow+'/scores','POST',a,{sessionId:early,score:50})).status).toBe(409);
+  });
+  it('creates dated daily boards from a template and closes old ones',async()=>{
+    const a=await guest(); await join(a);
+    const day=(n:number)=>new Date(Date.now()+n*86400000).toISOString().slice(0,10), at=(d:string)=>root+'/leaderboards/daily-'+d;
+    expect(await (await call(at(day(0)),'GET',a)).json()).toEqual({entries:[]});
+    for(const n of [-1,0,1]) {
+      const sessionId=await start(a,at(day(n)));
+      expect((await call(at(day(n))+'/scores','POST',a,{sessionId,score:7+n})).status).toBe(200);
+    }
+    const today=await (await call(at(day(0)),'GET',a)).json() as {entries:{score:number}[]};
+    expect(today.entries.map(e=>e.score)).toEqual([7]);
+    for(const d of [day(3),day(-3),'2026-02-31','2026-99-99']) expect((await call(at(d)+'/sessions','POST',a)).status).toBe(404);
+    expect((await call(root+'/leaderboards/high-score-'+day(0),'GET',a)).status).toBe(404);
+    expect((await call(root+'/leaderboards/daily/sessions','POST',a)).status).toBe(409);
+    // A day that was played stays readable but takes no new sessions.
+    await bindings.DB.prepare("INSERT INTO leaderboard(game_id,id,name,direction,min_score,max_score,parent_id) VALUES('demo','daily-2020-01-01','Old','asc',1,100,'daily')").run();
+    expect((await call(at('2020-01-01'),'GET',a)).status).toBe(200);
+    expect((await call(at('2020-01-01')+'/sessions','POST',a)).status).toBe(409);
+    const list=await (await call(root+'/leaderboards','GET',a)).json() as {leaderboards:{id:string;cadence:string}[]};
+    expect(list.leaderboards.map(b=>b.id)).toEqual(['daily','high-score','slow','speedrun']);
+    expect(list.leaderboards[0].cadence).toBe('daily');
   });
   it('isolates saves by player and game and enforces optimistic concurrency and size',async()=>{
     const a=await guest(),b=await guest(); await join(a);await join(b);await join(a,'/v1/games/demo-two');

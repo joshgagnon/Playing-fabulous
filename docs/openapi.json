@@ -1794,6 +1794,13 @@
                           },
                           "minDurationMs": {
                             "type": "integer"
+                          },
+                          "cadence": {
+                            "type": "string",
+                            "enum": [
+                              "none",
+                              "daily"
+                            ]
                           }
                         },
                         "required": [
@@ -1802,7 +1809,8 @@
                           "direction",
                           "minScore",
                           "maxScore",
-                          "minDurationMs"
+                          "minDurationMs",
+                          "cadence"
                         ]
                       }
                     }
@@ -1937,7 +1945,7 @@
     },
     "/v1/games/{gameId}/leaderboards/{boardId}": {
       "get": {
-        "summary": "Get top personal bests",
+        "summary": "Get top personal bests. For a daily board use {template}-YYYY-MM-DD",
         "security": [
           {
             "bearerAuth": []
