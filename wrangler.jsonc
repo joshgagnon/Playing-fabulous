@@ -7,7 +7,9 @@
 		"nodejs_compat"
 	],
 "vars": {
-  "BETTER_AUTH_URL": "https://playing-fabulous.fiddles.workers.dev"
+  "BETTER_AUTH_URL": "https://playing-fabulous.fiddles.workers.dev",
+  // Exact browser origins, comma separated, no path. Remove github.io once the domain is live.
+  "WEB_ORIGINS": "https://fiddlestickery.com,https://joshgagnon.github.io"
 },
 	"d1_databases": [
     {

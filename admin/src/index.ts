@@ -91,7 +91,7 @@ export function createWorker(testResolver?:KeyResolver) {
   });
   app.get('/api/games/:gameId/boards',async c=>{
     const id=parse(slug,c.req.param('gameId'));
-    return c.json({boards:await query(c.env.DB,'SELECT id,name,direction,min_score AS minScore,max_score AS maxScore,min_duration_ms AS minDurationMs FROM leaderboard WHERE game_id=? ORDER BY id LIMIT 100',id)});
+    return c.json({boards:await query(c.env.DB,'SELECT id,name,direction,min_score AS minScore,max_score AS maxScore,min_duration_ms AS minDurationMs FROM leaderboard WHERE game_id=? ORDER BY parent_id IS NOT NULL, CASE WHEN parent_id IS NULL THEN id END, substr(id,-10) DESC, id LIMIT 100',id)});
   });
   app.post('/api/games/:gameId/boards',async c=>{
     const id=parse(slug,c.req.param('gameId')), b=await readJson(c,boardBody), db=c.env.DB;

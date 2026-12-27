@@ -92,6 +92,8 @@ VALUES ('space-runner','classic','Classic high score','desc',0,1000000,5000);
 npx wrangler d1 execute DB --local --file=scripts/my-games.sql
 ```
 
+For a daily puzzle, set `cadence` to `'daily'` on one board and the API creates a dated board each day. See `scripts/substitutely.sql` and [daily boards](docs/client-api.md#daily-boards). Keep template IDs to 37 characters so the date fits.
+
 IDs use lowercase letters, digits and hyphens (1–48 characters). Leaderboard direction is `desc` for higher-is-better or `asc` for lower-is-better. Scores are safe integers between ±10^12 and constrained by the board. Game IDs are public routing identifiers, NOT secrets. Enable a separate board ID for each mode or season; don't change direction after submissions.
 
 ## Future deployment (not performed)

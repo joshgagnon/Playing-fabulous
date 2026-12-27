@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { game, gamePlayer, leaderboard } from '../db/schema';
 import { ApiError, json, parse } from '../errors';
@@ -36,14 +36,28 @@ router.get('/:gameId/player', async c => {
   return c.json(player);
 });
 router.get('/:gameId/leaderboards', async c => {
-  const boards = await drizzle(c.env.DB).select({id:leaderboard.id,name:leaderboard.name,direction:leaderboard.direction,minScore:leaderboard.minScore,maxScore:leaderboard.maxScore,minDurationMs:leaderboard.minDurationMs}).from(leaderboard).where(eq(leaderboard.gameId,c.req.param('gameId'))).orderBy(leaderboard.id).limit(100);
+  const boards = await drizzle(c.env.DB).select({id:leaderboard.id,name:leaderboard.name,direction:leaderboard.direction,minScore:leaderboard.minScore,maxScore:leaderboard.maxScore,minDurationMs:leaderboard.minDurationMs,cadence:leaderboard.cadence}).from(leaderboard).where(and(eq(leaderboard.gameId,c.req.param('gameId')),isNull(leaderboard.parentId))).orderBy(leaderboard.id).limit(100);
   return c.json({leaderboards:boards});
 });
 router.use('/:gameId/leaderboards/:boardId/*', async (c,next) => {
   parse(identifier,c.req.param('boardId')); await next();
 });
+// Players use their local date, which is always within one day of the UTC date.
+function openDate(date:string) {
+  const day=Date.parse(date+'T00:00:00Z'), today=Math.floor(Date.now()/86400000)*86400000;
+  return Math.abs(day-today)<=86400000; // false for NaN, so impossible dates are rejected
+}
 async function board(db:D1Database, gameId:string, boardId:string) {
-  const b = await drizzle(db).select().from(leaderboard).where(and(eq(leaderboard.gameId,gameId),eq(leaderboard.id,boardId))).get();
+  const find = (id:string) => drizzle(db).select().from(leaderboard).where(and(eq(leaderboard.gameId,gameId),eq(leaderboard.id,id))).get();
+  let b = await find(boardId);
+  const [,template,date] = /^(.+)-(\d{4}-\d{2}-\d{2})$/.exec(boardId) ?? [];
+  if (!b && template && openDate(date)) {
+    // Creates at most one row per open date and template. Rules are copied, so later template edits leave past days alone.
+    await db.prepare(`INSERT INTO leaderboard(game_id,id,name,direction,min_score,max_score,min_duration_ms,parent_id)
+      SELECT game_id,?,name||' '||?,direction,min_score,max_score,min_duration_ms,id FROM leaderboard
+      WHERE game_id=? AND id=? AND cadence='daily' ON CONFLICT DO NOTHING`).bind(boardId,date,gameId,template).run();
+    b = await find(boardId);
+  }
   if (!b) throw new ApiError(404,'leaderboard_not_found','Leaderboard not found.');
   return b;
 }
@@ -61,7 +75,9 @@ router.get('/:gameId/leaderboards/:boardId', async c => {
 });
 router.post('/:gameId/leaderboards/:boardId/sessions', async c => {
   const {gameId,boardId} = c.req.param();
-  await board(c.env.DB,gameId,boardId);
+  const b=await board(c.env.DB,gameId,boardId);
+  if (b.cadence==='daily') throw new ApiError(409,'daily_board','Use the dated board, such as '+boardId+'-YYYY-MM-DD.');
+  if (b.parentId && !openDate(boardId.slice(-10))) throw new ApiError(409,'board_closed','This daily board has closed.');
   const id=crypto.randomUUID(), now=Date.now(), expiresAt=now+30*60*1000;
   await c.env.DB.prepare('INSERT INTO score_session(id,game_id,board_id,user_id,created_at,expires_at) VALUES(?,?,?,?,?,?)')
     .bind(id,gameId,boardId,c.get('userId'),now,expiresAt).run();

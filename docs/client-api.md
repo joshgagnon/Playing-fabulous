@@ -65,6 +65,12 @@ A network failure after submission is ambiguous: fetch the leaderboard to inspec
 
 The leaderboard returns per-game pseudonymous public player IDs, names, scores, timestamps and ordinal ranks (ties sort by earliest best achievement and then internal user ID). Render names as text, not HTML. Names are not unique or moderated.
 
+### Daily boards
+
+A board whose `cadence` is `daily` is a template. Read, start sessions and submit on `{template}-YYYY-MM-DD`, using the player's local date, such as `daily-2026-12-27`. The server creates that board on first use. New sessions are accepted from one day before to one day after the current UTC date, which covers every time zone; after that they return 409 `board_closed`, and results stay readable. Dated boards are left out of the leaderboard list.
+
+Untimed puzzles on a board with no minimum duration may start the session and submit straight after the solve, so the 30-minute limit doesn't apply to the solve itself.
+
 ### Saves
 
 Five slots, 0–4, each at most 32 KiB of encoded JSON. Request bodies are capped at 200 KiB, JSON objects at 20,000 visited nodes and 40 levels of nesting. JSON may be an object, array or scalar. To create an empty slot, send `expectedVersion:0`. To update it, send the last version returned by GET. A write returns the next version. On 409, fetch the latest data, reconcile changes or ask the player before retrying. Never blindly overwrite another device's save. No delete endpoint yet; save JSON null to clear logical content (version remains).
@@ -81,7 +87,7 @@ All timestamps except `expiresIn` use Unix epoch milliseconds. Error shape:
 - 401 invalid, missing or expired credentials
 - 403 origin denied or missing game membership
 - 404 missing game, leaderboard or save
-- 409 invalid/expired/used score session or save conflict
+- 409 invalid/expired/used score session, closed daily board or save conflict
 - 413 request or save too large
 - 415 unsupported media type
 - 422 score outside board bounds

@@ -39,7 +39,8 @@ beforeAll(async()=>{
 });
 describe('admin security and API',()=>{
   it('fails closed on missing config, missing token, forged token and untrusted identity headers',async()=>{
-    expect((await SELF.fetch('https://admin.example/api/me')).status).toBe(503);
+    // The committed config is filled in, so an anonymous request is refused rather than reported as unconfigured.
+    expect((await SELF.fetch('https://admin.example/api/me')).status).toBe(401);
     expect((await request('/api/me',{auth:''})).status).toBe(401);
     expect((await request('/api/me',{auth:token+'a'})).status).toBe(401);
     expect((await request('/api/me',{overrides:{POLICY_AUD:'REPLACE_ME'}})).status).toBe(503);

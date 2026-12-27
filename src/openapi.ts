@@ -38,8 +38,8 @@ export const openapi={
       put:op('Join game or update game-local display name',player,[game],ref('Join')),
       get:op('Get own game player',player,[game]),
     },
-    '/v1/games/{gameId}/leaderboards':{get:op('List leaderboards',obj({leaderboards:arr(obj({id:str,name:str,direction:{type:'string',enum:['asc','desc']},minScore:int,maxScore:int,minDurationMs:int}))}),[game])},
-    '/v1/games/{gameId}/leaderboards/{boardId}':{get:op('Get top personal bests',obj({entries:arr(obj({playerId:str,displayName:str,score:int,achievedAt:int,rank:int}))}),[game,board,limit])},
+    '/v1/games/{gameId}/leaderboards':{get:op('List leaderboards',obj({leaderboards:arr(obj({id:str,name:str,direction:{type:'string',enum:['asc','desc']},minScore:int,maxScore:int,minDurationMs:int,cadence:{type:'string',enum:['none','daily']}}))}),[game])},
+    '/v1/games/{gameId}/leaderboards/{boardId}':{get:op('Get top personal bests. For a daily board use {template}-YYYY-MM-DD',obj({entries:arr(obj({playerId:str,displayName:str,score:int,achievedAt:int,rank:int}))}),[game,board,limit])},
     '/v1/games/{gameId}/leaderboards/{boardId}/sessions':{post:op('Start one-use scoring session',obj({sessionId:str,expiresAt:int}),[game,board],undefined,201)},
     '/v1/games/{gameId}/leaderboards/{boardId}/scores':{post:op('Submit score',obj({accepted:bool,best}),[game,board],ref('Submit'))},
     '/v1/games/{gameId}/saves/{slot}':{
