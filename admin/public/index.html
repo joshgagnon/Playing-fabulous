@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Playing Fabulous — Administration</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">PF</span><div><strong>Playing<br>Fabulous</strong><span>Administration</span></div></div>
+    <nav aria-label="Administration">
+      <button data-page="overview" class="nav active"><span aria-hidden="true">▦</span> Overview</button>
+      <button data-page="games" class="nav"><span aria-hidden="true">◇</span> Games &amp; boards</button>
+      <button data-page="players" class="nav"><span aria-hidden="true">◎</span> Players</button>
+      <button data-page="audit" class="nav"><span aria-hidden="true">≡</span> Audit log</button>
+    </nav>
+    <div class="sidebar-end"><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare metrics ↗</a><a href="/cdn-cgi/access/logout">Sign out</a></div>
+  </aside>
+  <main>
+    <header class="topbar"><span>Game services</span><span class="identity" id="identity">Authenticating…</span></header>
+    <div id="content" class="content" aria-live="polite"><p class="muted">Loading…</p></div>
+  </main>
+</div>
+<div id="toast" class="toast" hidden role="status"></div>
+<dialog id="modal"><div id="modal-inner"></div></dialog>
+</body>
+</html>
